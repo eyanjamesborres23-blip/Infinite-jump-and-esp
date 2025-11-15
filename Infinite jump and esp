@@ -1,0 +1,66 @@
+-- Player ESP (Highlight players in YOUR game)
+local Players = game:GetService("Players")
+
+-- Creates highlight for a character
+local function addESP(character)
+    if character:FindFirstChild("Highlight") then return end
+
+    local highlight = Instance.new("Highlight")
+    highlight.FillColor = Color3.fromRGB(0, 200, 255)
+    highlight.OutlineColor = Color3.fromRGB(255, 255, 255)
+    highlight.FillTransparency = 0.5
+    highlight.Parent = character
+end
+
+-- When players join or respawn
+local function onPlayerAdded(player)
+    player.CharacterAdded:Connect(function(character)
+        task.wait(1)
+        addESP(character)
+    end)
+end
+
+Players.PlayerAdded:Connect(onPlayerAdded)
+
+-- Add to players already in-game
+for _, player in ipairs(Players:GetPlayers()) do
+    onPlayerAdded(player)
+end
+
+-- Double Jump Script (for YOUR game only)
+local player = game.Players.LocalPlayer
+local UIS = game:GetService("UserInputService")
+local character
+local humanoid
+
+local canDoubleJump = false
+local hasDoubleJumped = false
+local jumpCount = 0
+
+player.CharacterAdded:Connect(function(char)
+	character = char
+	humanoid = char:WaitForChild("Humanoid")
+
+	humanoid.StateChanged:Connect(function(_, state)
+		if state == Enum.HumanoidStateType.Landed then
+			hasDoubleJumped = false
+			canDoubleJump = true
+			jumpCount = 0
+		end
+	end)
+end)
+
+UIS.JumpRequest:Connect(function()
+	if humanoid then
+		if humanoid.FloorMaterial ~= Enum.Material.Air then
+			-- First jump
+			jumpCount = 1
+			canDoubleJump = true
+		elseif canDoubleJump and not hasDoubleJumped then
+			-- Double jump
+			hasDoubleJumped = true
+			humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+			humanoid.JumpPower = 60 -- customize height
+		end
+	end
+end)
